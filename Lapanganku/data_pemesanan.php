@@ -13,9 +13,13 @@ if(!isset($_SESSION['admin']))
     exit;
 }
 
-$data = mysqli_query(
-    $koneksi,
-    "SELECT
+$cari = "";
+
+if(isset($_GET['cari'])){
+    $cari = $_GET['cari'];
+}
+
+$query = "SELECT
         pemesanan.*,
         users.nama,
         users.no_hp,
@@ -24,8 +28,13 @@ $data = mysqli_query(
     JOIN users
         ON pemesanan.user_id = users.id
     JOIN lapangan
-        ON pemesanan.lapangan_id = lapangan.id"
-);
+        ON pemesanan.lapangan_id = lapangan.id";
+
+if ($cari !== "") {
+    $query .= " WHERE users.nama LIKE '%" . mysqli_real_escape_string($koneksi, $cari) . "%'";
+}
+
+$data = mysqli_query($koneksi, $query);
 
 ?>
 
@@ -95,6 +104,21 @@ $data = mysqli_query(
         <p>Kelola semua booking user</p>
 
     </div>
+
+<form method="GET" class="mb-4">
+
+    <input type="text"
+    name="cari"
+    class="form-control"
+    placeholder="Cari nama user...">
+
+    <br>
+
+    <button type="submit" class="btn btn-warning">
+        Cari
+    </button>
+
+</form>
 
     <div class="glass-table">
 
