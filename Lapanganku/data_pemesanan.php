@@ -19,6 +19,12 @@ if(isset($_GET['cari'])){
     $cari = $_GET['cari'];
 }
 
+$status = "";
+
+if(isset($_GET['status'])){
+    $status = $_GET['status'];
+}
+
 $query = "SELECT
         pemesanan.*,
         users.nama,
@@ -30,8 +36,14 @@ $query = "SELECT
     JOIN lapangan
         ON pemesanan.lapangan_id = lapangan.id";
 
+// apply search filter
 if ($cari !== "") {
     $query .= " WHERE users.nama LIKE '%" . mysqli_real_escape_string($koneksi, $cari) . "%'";
+}
+
+// apply status filter
+if ($status !== "") {
+    $query .= ($cari !== "") ? " AND pemesanan.status='" . mysqli_real_escape_string($koneksi, $status) . "'" : " WHERE pemesanan.status='" . mysqli_real_escape_string($koneksi, $status) . "'";
 }
 
 $data = mysqli_query($koneksi, $query);
@@ -91,6 +103,11 @@ $data = mysqli_query($koneksi, $query);
             color: white;
         }
 
+        .dibatalkan{
+        background: gray;
+        color: white;
+        }
+
     </style>
 </head>
 <body>
@@ -113,6 +130,20 @@ $data = mysqli_query($koneksi, $query);
     placeholder="Cari nama user...">
 
     <br>
+
+<br>
+
+<select name="status" class="form-control">
+
+    <option value="">Semua Status</option>
+    <option value="Menunggu">Menunggu</option>
+    <option value="Disetujui">Disetujui</option>
+    <option value="Ditolak">Ditolak</option>
+    <option value="Dibatalkan">Dibatalkan</option>
+
+</select>
+
+<br>
 
     <button type="submit" class="btn btn-warning">
         Cari
@@ -164,12 +195,17 @@ $data = mysqli_query($koneksi, $query);
 
                     <?php
                     if($row['status'] == 'Menunggu'){
-                        echo "<span class='status menunggu'>Menunggu</span>";
-                    }elseif($row['status'] == 'Disetujui'){
-                        echo "<span class='status disetujui'>Disetujui</span>";
-                    }else{
-                        echo "<span class='status ditolak'>Ditolak</span>";
-                    }
+                    echo "<span class='status menunggu'>Menunggu</span>";
+                }
+                elseif($row['status'] == 'Disetujui'){
+                    echo "<span class='status disetujui'>Disetujui</span>";
+                }
+                elseif($row['status'] == 'Ditolak'){
+                    echo "<span class='status ditolak'>Ditolak</span>";
+                }
+                elseif($row['status'] == 'Dibatalkan'){
+                    echo "<span class='status dibatalkan'>Dibatalkan</span>";
+                }
                     ?>
 
                 </td>
